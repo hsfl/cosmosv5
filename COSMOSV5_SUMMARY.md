@@ -61,8 +61,10 @@ hierarchy doc.
 
 ### Local paths
 
-All repos live under `/home2/pilger/cosmos/src/<dir>` with SSH remotes:
-`git@github.com:hsfl/cosmosv5-<dir>.git`
+Layer repos are `github.com/hsfl/cosmosv5-<dir>` (workspace: `hsfl/cosmosv5`). Clone and
+`.gitmodules` URLs are HTTPS; developers push over SSH via
+`git config --global url."git@github.com:hsfl/".pushInsteadOf "https://github.com/hsfl/"`
+(see README, "Developers — pushing over SSH").
 
 The resources repo lives at `/home2/pilger/cosmos/src/cosmosv5-resources` (the
 workspace submodule at `cosmosv5/resources/` points to it).

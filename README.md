@@ -138,6 +138,17 @@ To see where each layer sits relative to the workspace, use `git submodule statu
 >
 > A workspace push is then refused if any submodule commit it references hasn't been pushed.
 
+> **Developers — pushing over SSH:** the clone URLs above and in `.gitmodules` are HTTPS, so
+> anyone can fetch without credentials, but pushing over HTTPS needs a token. Developers with
+> push access set this once per machine, after adding an SSH key to GitHub:
+>
+> ```bash
+> git config --global url."git@github.com:hsfl/".pushInsteadOf "https://github.com/hsfl/"
+> ```
+>
+> Fetches stay on HTTPS; pushes from the workspace and every layer (including existing clones)
+> go over SSH. Check with `git remote -v`: the `(push)` lines should show `git@github.com:`.
+
 ### Update resources
 
 `resources` is marked `update = none`, so plain `git submodule update` (with or without

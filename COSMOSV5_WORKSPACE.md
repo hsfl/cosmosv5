@@ -44,6 +44,15 @@ The setup scripts also set `push.recurseSubmodules=check` (local `.git/config`) 
 workspace and each initialized submodule, so git refuses a workspace push that references
 an unpushed submodule commit. See [Keeping Up to Date](#keeping-up-to-date).
 
+Developers with push access: the URLs here and in `.gitmodules` are HTTPS (fetch needs no
+credentials). To push over SSH instead, set once per machine:
+
+```bash
+git config --global url."git@github.com:hsfl/".pushInsteadOf "https://github.com/hsfl/"
+```
+
+This applies to the workspace and every layer, including existing clones.
+
 ### Layer options for setup.sh / setup.bat
 
 | Argument | Submodules initialized |

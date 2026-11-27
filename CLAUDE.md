@@ -78,6 +78,11 @@ commit that hasn't been pushed. That failure mode previously broke other users' 
 `upload-pack: not our ref <sha>`. When changing a layer: commit inside it on a branch (submodules check
 out detached), push the layer first, then commit and push the workspace ref update.
 
+Remotes are HTTPS (clone URLs and `.gitmodules`), so pushes need SSH: developers set
+`git config --global url."git@github.com:hsfl/".pushInsteadOf "https://github.com/hsfl/"` once per machine. Without it, `git push` fails with
+"could not read Username for 'https://github.com'"; a one-off workaround is
+`git push git@github.com:hsfl/cosmosv5-<layer>.git main` (workspace: `cosmosv5.git`).
+
 ### Staying current
 
 ```bash
