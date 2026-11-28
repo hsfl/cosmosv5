@@ -138,9 +138,11 @@ To see where each layer sits relative to the workspace, use `git submodule statu
 >
 > A workspace push is then refused if any submodule commit it references hasn't been pushed.
 
-> **Developers — pushing over SSH:** the clone URLs above and in `.gitmodules` are HTTPS, so
-> anyone can fetch without credentials, but pushing over HTTPS needs a token. Developers with
-> push access set this once per machine, after adding an SSH key to GitHub:
+> **Developers — pushing over SSH (optional; not needed to clone or build):** the clone URLs
+> above and in `.gitmodules` are HTTPS, so anyone can fetch without credentials. Pushing over
+> HTTPS would need a token, and the HSFL org rejects classic personal access tokens (HTTP 403,
+> including via `gh`). Developers with push access set this once per machine, after adding an
+> SSH key to GitHub:
 >
 > ```bash
 > git config --global url."git@github.com:hsfl/".pushInsteadOf "https://github.com/hsfl/"
