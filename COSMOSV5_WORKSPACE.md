@@ -156,8 +156,18 @@ cmake --install .
 ### Building only part of the stack
 
 Pass `-DCOSMOS_TOP_LAYER=<layer>` to limit which layers are compiled and which
-programs are built. Valid values: `kernel` | `micro-agent` | `simulator` | `agent` |
-`modules` | `ground-station` (default: `ground-station`).
+programs are built. Valid values: `auto` | `kernel` | `micro-agent` | `simulator` | `agent` |
+`modules` | `ground-station`. The default, `auto`, builds up to the highest layer that is
+checked out (re-checked on every configure), so a workspace set up with `setup.sh agent`
+configures as `agent` with no options. An explicit layer that isn't checked out is
+initialized during configure.
+
+Other defaults, chosen so the workspace opens cleanly in an IDE (e.g. Qt Creator):
+
+- `CMAKE_BUILD_TYPE` is `Debug` only if no build type is given; IDE kits and
+  `-DCMAKE_BUILD_TYPE=...` are respected.
+- `CMAKE_INSTALL_PREFIX` follows the runtime COSMOS root search: `$COSMOS`, else
+  `$HOME/cosmos`, else `c:/cosmos` (Windows) or `/cosmos`.
 
 ```bash
 cmake .. -DCOSMOS_TOP_LAYER=micro-agent -DCMAKE_INSTALL_PREFIX=/path/to/install

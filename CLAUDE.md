@@ -108,10 +108,14 @@ To build only up to a specific layer (cmake auto-inits missing submodules below 
 cmake .. -DCOSMOS_TOP_LAYER=micro-agent
 ```
 
-Valid `COSMOS_TOP_LAYER` values: `kernel` | `micro-agent` | `simulator` | `agent` |
-`modules` | `ground-station` (default: `ground-station`).
+Valid `COSMOS_TOP_LAYER` values: `auto` | `kernel` | `micro-agent` | `simulator` | `agent` |
+`modules` | `ground-station` (default `auto` = highest checked-out layer; an explicit layer not
+checked out is initialized during configure).
 
 `CMAKE_INSTALL_PREFIX` is the root (e.g. `$HOME/cosmos`); binaries install to `$prefix/bin/`.
+Default prefix mirrors runtime `set_cosmosroot()`: `$COSMOS`, else `$HOME/cosmos`, else
+`c:/cosmos` (Windows) / `/cosmos`. `CMAKE_BUILD_TYPE` defaults to Debug only when unset.
+Layer-level standalone `CMakeLists.txt` files still force Debug and use `$ENV{HOME}/cosmos`.
 `COSMOS_SOURCE` must point to the workspace root (the dir containing all layer subdirs).
 
 ---
