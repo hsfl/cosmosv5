@@ -10,10 +10,10 @@ set MODULES=
 if "%LAYER%"=="kernel"         set MODULES=kernel
 if "%LAYER%"=="micro-agent"    set MODULES=kernel micro-agent
 if "%LAYER%"=="simulator"      set MODULES=kernel micro-agent simulator
-if "%LAYER%"=="agent"          set MODULES=kernel micro-agent simulator agent
-if "%LAYER%"=="modules"        set MODULES=thirdparty kernel micro-agent simulator agent modules
-if "%LAYER%"=="ground-station" set MODULES=thirdparty kernel micro-agent simulator agent modules ground-station
-if "%LAYER%"=="all"            set MODULES=thirdparty kernel micro-agent simulator agent modules ground-station
+if "%LAYER%"=="agent"          set MODULES=kernel micro-agent simulator agent realms
+if "%LAYER%"=="modules"        set MODULES=thirdparty kernel micro-agent simulator agent modules realms
+if "%LAYER%"=="ground-station" set MODULES=thirdparty kernel micro-agent simulator agent modules ground-station realms
+if "%LAYER%"=="all"            set MODULES=thirdparty kernel micro-agent simulator agent modules ground-station realms
 
 if "%MODULES%"=="" (
     echo Usage: setup.bat [kernel^|micro-agent^|simulator^|agent^|modules^|ground-station^|all]

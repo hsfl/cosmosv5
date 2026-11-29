@@ -2,8 +2,8 @@
 
 ## Structure
 
-`hsfl/cosmosv5` is a **flat workspace** containing all 7 COSMOS layers plus a
-resources submodule as git submodules:
+`hsfl/cosmosv5` is a **flat workspace** containing all 7 COSMOS layers plus
+resources and realms submodules:
 
 ```
 cosmosv5/
@@ -15,6 +15,7 @@ cosmosv5/
   modules/         → hsfl/cosmosv5-modules
   ground-station/  → hsfl/cosmosv5-ground-station
   resources/       → hsfl/cosmosv5-resources  (update = none — opt-in only)
+  realms/          → hsfl/cosmosv5-realms     (example realms, e.g. sttr)
   CMakeLists.txt
   setup.sh / setup.bat
 ```
@@ -60,9 +61,9 @@ This applies to the workspace and every layer, including existing clones.
 | `kernel` | kernel |
 | `micro-agent` | kernel, micro-agent |
 | `simulator` | kernel, micro-agent, simulator |
-| `agent` | kernel, micro-agent, simulator, agent  ← **recommended default** |
-| `modules` | thirdparty, kernel, micro-agent, simulator, agent, modules |
-| `ground-station` | thirdparty … ground-station |
+| `agent` | kernel, micro-agent, simulator, agent, realms  ← **recommended default** |
+| `modules` | thirdparty, kernel, micro-agent, simulator, agent, modules, realms |
+| `ground-station` | thirdparty … ground-station, realms |
 | `all` | everything including resources (~21 MB physics data files) |
 
 `thirdparty` (jpeg/png) is only needed from `modules` and above.
@@ -94,6 +95,18 @@ After building, `cmake --install` copies the contents of `resources/` (`general/
 
 > **Note:** `wmm_2025.cof` is not yet included in the resources repo. Simulations
 > using dates after 2025-01-01 will fail to load the magnetic model.
+
+### Realms submodule
+
+The `realms/` submodule (`hsfl/cosmosv5-realms`) holds example realms, one directory
+per realm (currently `sttr`). Unlike resources it is small and checked out normally;
+`./setup.sh agent` and above initialize it (or `git submodule update --init realms`).
+
+`cmake --install` copies each `realms/<realm>/` to `${CMAKE_INSTALL_PREFIX}/realms/<realm>/`
+**only if that realm does not already exist there** — an installed realm is the user's
+working copy and is never overwritten. To take a newer example, remove or rename the
+installed realm and install again. Programs locate realms via the `COSMOSNODES`
+environment variable, or `<cosmos root>/realms`.
 
 ---
 
@@ -207,7 +220,8 @@ target_link_libraries(myapp CosmosAgent CosmosSimulator CosmosConvert ...)
 - The workspace `CMakeLists.txt` uses `COSMOS_<LAYER>_INCLUDED` flags to
   conditionally add program subdirectories — only initialized layers get programs built
 - `CMAKE_INSTALL_PREFIX` is the install root (e.g. `~/cosmos`); binaries go to
-  `$prefix/bin/`, resources to `$prefix/resources/`
+  `$prefix/bin/`, resources to `$prefix/resources/`, example realms to
+  `$prefix/realms/` (existing realms kept)
 - Shell on viirs is tcsh — use backtick syntax (`` `nproc` ``), not `$(nproc)`
 - **`json11` is bundled in kernel** (`kernel/libraries/json11/`) — MIT license preserved
 - **`zlib` is bundled in micro-agent** (`micro-agent/libraries/zlib/`) — zlib license preserved; sets `COSMOS_ZLIB_INCLUDE_DIR` for libpng

@@ -2,6 +2,7 @@
 # Initialize cosmosv5 submodules for a specific layer.
 # Usage: ./setup.sh [kernel|micro-agent|simulator|agent|modules|ground-station|all]
 # Default: agent
+# agent and above also initialize realms (example realms, e.g. sttr).
 # Use 'all' to also initialize the resources submodule (physics data files, ~21 MB).
 
 set -e
@@ -12,10 +13,10 @@ case "$LAYER" in
     kernel)          MODULES="kernel" ;;
     micro-agent)     MODULES="kernel micro-agent" ;;
     simulator)       MODULES="kernel micro-agent simulator" ;;
-    agent)           MODULES="kernel micro-agent simulator agent" ;;
-    modules)         MODULES="thirdparty kernel micro-agent simulator agent modules" ;;
-    ground-station)  MODULES="thirdparty kernel micro-agent simulator agent modules ground-station" ;;
-    all)             MODULES="thirdparty kernel micro-agent simulator agent modules ground-station" ;;
+    agent)           MODULES="kernel micro-agent simulator agent realms" ;;
+    modules)         MODULES="thirdparty kernel micro-agent simulator agent modules realms" ;;
+    ground-station)  MODULES="thirdparty kernel micro-agent simulator agent modules ground-station realms" ;;
+    all)             MODULES="thirdparty kernel micro-agent simulator agent modules ground-station realms" ;;
     *)
         echo "Usage: $0 [kernel|micro-agent|simulator|agent|modules|ground-station|all]"
         echo ""

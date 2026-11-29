@@ -9,7 +9,8 @@ robotic systems, including CubeSats, UAVs, and ground stations.
 ## v5.0 Repository Architecture
 
 COSMOS v5.0 distributes its code across seven independently versioned layer repositories
-arranged in a strict dependency chain, plus a resources repository for physics data files:
+arranged in a strict dependency chain, plus a resources repository for physics data files and a
+realms repository of example realms:
 
 ```
 thirdparty → kernel → micro-agent → simulator → agent → modules → ground-station
@@ -25,8 +26,9 @@ thirdparty → kernel → micro-agent → simulator → agent → modules → gr
 |  4 | [cosmosv5-modules](https://github.com/hsfl/cosmosv5-modules) | Pluggable agent capability modules (file, websocket, packet handler, propagator) |
 |  5 | [cosmosv5-ground-station](https://github.com/hsfl/cosmosv5-ground-station) | Ground-station hardware drivers and agents |
 | data | [cosmosv5-resources](https://github.com/hsfl/cosmosv5-resources) | Physics data files: gravitational models, JPL ephemeris, IERS data, WMM |
+| data | [cosmosv5-realms](https://github.com/hsfl/cosmosv5-realms) | Example realms (e.g. `sttr`), installed to `<prefix>/realms/` |
 
-This **workspace repository** (`cosmosv5`) contains all seven layers and the resources repo
+This **workspace repository** (`cosmosv5`) contains all seven layers and the resources and realms repos
 as flat submodules and is the standard entry point for building and developing COSMOS.
 
 ---
@@ -86,6 +88,7 @@ cmake .. -DCOSMOS_TOP_LAYER=micro-agent
 * A C++17-capable compiler (GCC 9+, Clang 10+)
 * Git (for submodule auto-initialization during cmake configure)
 * Physics/propagation programs additionally require resource files — initialize with `./setup.sh all` or `git -c submodule.resources.update=checkout submodule update --init resources`, then `cmake --install` to deploy them. (The `-c` flag is required because `resources` is marked `update = none` to prevent accidental pulls.)
+* Example realms (`realms/`, initialized by `./setup.sh agent` and above) are installed by `cmake --install` to `<prefix>/realms/<realm>` only if that realm is not already there, so your edits to an installed realm are never overwritten. To take a newer example, remove or rename your copy and reinstall.
 
 ---
 

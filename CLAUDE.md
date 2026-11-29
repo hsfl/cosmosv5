@@ -32,6 +32,7 @@ by tools at the modules/ground-station level. It is no longer a foundational dep
 |  4 | `modules/` | pluggable modules (file, websocket, packethandler, propagator) |
 |  5 | `ground-station/` | ground station hardware drivers and agents |
 | opt | `thirdparty/` | localjpeg, localpng — upper-layer tools only |
+| data | `realms/` | example realms (`sttr`); installed to `<prefix>/realms/<realm>` only if absent, never overwriting |
 
 ---
 
@@ -66,7 +67,7 @@ Tested on Ubuntu 26.04 LTS (Resolute). Additional packages may be required at hi
 ```bash
 git clone https://github.com/hsfl/cosmosv5.git
 cd cosmosv5
-./setup.sh agent          # init kernel+micro-agent+simulator+agent
+./setup.sh agent          # init kernel+micro-agent+simulator+agent+realms
 ./setup.sh all            # also includes resources (~21 MB physics data files)
 ```
 
@@ -99,7 +100,7 @@ cmake .. -DCMAKE_INSTALL_PREFIX=$HOME/cosmos
 cmake --build . -j`nproc`                         # viirs (tcsh) — all programs for top layer
 cmake --build . -j$(nproc)                        # Ubuntu/WSL (bash)
 cmake --build . --target propagatorv3 -j`nproc`   # specific target (tcsh)
-cmake --install .                                  # also installs resources/ if present
+cmake --install .                                  # also installs resources/ and realms/ if present
 ```
 
 To build only up to a specific layer (cmake auto-inits missing submodules below it):

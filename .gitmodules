@@ -23,3 +23,6 @@
 	path = resources
 	url = https://github.com/hsfl/cosmosv5-resources.git
 	update = none
+[submodule "realms"]
+	path = realms
+	url = https://github.com/hsfl/cosmosv5-realms.git

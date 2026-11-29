@@ -72,3 +72,24 @@ endif()
 if(EXISTS "${CMAKE_SOURCE_DIR}/resources/general")
     install(DIRECTORY resources/ DESTINATION resources PATTERN ".git*" EXCLUDE)
 endif()
+
+# Install example realms (realms/<realm>/) to ${CMAKE_INSTALL_PREFIX}/realms/<realm>/ if the
+# submodule is present. A realm that already exists at the destination is left untouched, so
+# local edits to an installed realm are never overwritten.
+if(EXISTS "${CMAKE_SOURCE_DIR}/realms")
+    file(GLOB COSMOS_EXAMPLE_REALMS LIST_DIRECTORIES true RELATIVE "${CMAKE_SOURCE_DIR}/realms"
+        "${CMAKE_SOURCE_DIR}/realms/*")
+    foreach(realm IN LISTS COSMOS_EXAMPLE_REALMS)
+        if(IS_DIRECTORY "${CMAKE_SOURCE_DIR}/realms/${realm}" AND NOT realm MATCHES "^\\.")
+            install(CODE "
+                set(_realmdst \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/realms\")
+                if(EXISTS \"\${_realmdst}/${realm}\")
+                    message(STATUS \"Kept existing realm: \${_realmdst}/${realm}\")
+                else()
+                    message(STATUS \"Installing realm: \${_realmdst}/${realm}\")
+                    file(COPY \"${CMAKE_SOURCE_DIR}/realms/${realm}\" DESTINATION \"\${_realmdst}\")
+                endif()
+            ")
+        endif()
+    endforeach()
+endif()
