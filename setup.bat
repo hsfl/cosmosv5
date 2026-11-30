@@ -43,21 +43,35 @@ if "%LAYER%"=="all" (
 git config push.recurseSubmodules check
 git submodule foreach --quiet "git config push.recurseSubmodules check"
 
-:: CMake on PATH. Qt Creator finds its bundled CMake by itself, but a plain command prompt does
-:: not, so "cmake --install ." fails there. Prefer Qt's CMake (recent enough for --install, which
-:: needs 3.15+; an old CMake elsewhere on PATH says "--install" is not an option). Set
-:: COSMOS_CMAKE_DIR to the folder holding cmake.exe beforehand to use a different one.
+:: Qt's build tools on PATH: CMake, Ninja and the MinGW compiler. Qt Creator finds these by itself,
+:: but a plain command prompt does not, so "cmake -S . -B build -G Ninja" / "cmake --install build"
+:: fail there. Qt's CMake is also recent enough for --install (3.15+). To use other copies, set
+:: COSMOS_CMAKE_DIR / COSMOS_NINJA_DIR / COSMOS_MINGW_DIR (folders holding the .exe) beforehand.
 for %%D in ("C:\Qt\Tools\CMake_64\bin" "%USERPROFILE%\Qt\Tools\CMake_64\bin" "D:\Qt\Tools\CMake_64\bin" "%ProgramFiles%\CMake\bin") do (
     if not defined COSMOS_CMAKE_DIR if exist "%%~D\cmake.exe" set "COSMOS_CMAKE_DIR=%%~D"
 )
-if not defined COSMOS_CMAKE_DIR echo WARNING: no CMake found in C:\Qt\Tools\CMake_64\bin or %ProgramFiles%\CMake\bin. Install it with the Qt Maintenance Tool, or set COSMOS_CMAKE_DIR and run setup.bat again.
+for %%D in ("C:\Qt\Tools\Ninja" "%USERPROFILE%\Qt\Tools\Ninja" "D:\Qt\Tools\Ninja") do (
+    if not defined COSMOS_NINJA_DIR if exist "%%~D\ninja.exe" set "COSMOS_NINJA_DIR=%%~D"
+)
+:: mingw<version>_64; with several installed, the last one listed wins
+for %%Q in ("C:\Qt" "%USERPROFILE%\Qt" "D:\Qt") do if not defined COSMOS_MINGW_DIR if exist "%%~Q\Tools" (
+    for /d %%D in ("%%~Q\Tools\mingw*_64") do if exist "%%~D\bin\g++.exe" set "COSMOS_MINGW_DIR=%%~D\bin"
+)
+if not defined COSMOS_CMAKE_DIR echo WARNING: Qt's CMake not found (C:\Qt\Tools\CMake_64). Add it with the Qt Maintenance Tool, or set COSMOS_CMAKE_DIR and run setup.bat again.
+if not defined COSMOS_NINJA_DIR echo WARNING: Qt's Ninja not found (C:\Qt\Tools\Ninja). Add it with the Qt Maintenance Tool, or set COSMOS_NINJA_DIR.
+if not defined COSMOS_MINGW_DIR echo WARNING: Qt's MinGW not found (C:\Qt\Tools\mingw*_64). Add it with the Qt Maintenance Tool, or set COSMOS_MINGW_DIR.
 :: This terminal (only sticks when setup.bat is run from cmd, not by double-clicking)
+if defined COSMOS_MINGW_DIR set "PATH=%COSMOS_MINGW_DIR%;%PATH%"
+if defined COSMOS_NINJA_DIR set "PATH=%COSMOS_NINJA_DIR%;%PATH%"
 if defined COSMOS_CMAKE_DIR set "PATH=%COSMOS_CMAKE_DIR%;%PATH%"
 :: New terminals: prepend to the user PATH in the registry, keeping it REG_EXPAND_SZ and any
-:: %VAR% entries intact; setting COSMOS_CMAKE_DIR through .NET broadcasts the change.
-if defined COSMOS_CMAKE_DIR powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:COSMOS_CMAKE_DIR; $k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$true); $p=[string]$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); if (($p -split ';') -contains $d) { Write-Host ('CMake: ' + $d + ' is already on your user PATH') } else { $k.SetValue('Path', ($d + ';' + $p).TrimEnd(';'), [Microsoft.Win32.RegistryValueKind]::ExpandString); Write-Host ('CMake: added ' + $d + ' to your user PATH (applies to new terminals)') }; [Environment]::SetEnvironmentVariable('COSMOS_CMAKE_DIR', $d, 'User')"
-:: The system PATH comes before the user PATH, so an older CMake there would still win
+:: %VAR% entries intact; setting the COSMOS_*_DIR variables through .NET broadcasts the change.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment',$true); foreach ($n in 'COSMOS_MINGW_DIR','COSMOS_NINJA_DIR','COSMOS_CMAKE_DIR') { $d=[Environment]::GetEnvironmentVariable($n); if (-not $d) { continue }; $p=[string]$k.GetValue('Path','',[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); if (($p -split ';') -contains $d) { Write-Host ('PATH: ' + $d + ' already on your user PATH') } else { $k.SetValue('Path', ($d + ';' + $p).TrimEnd(';'), [Microsoft.Win32.RegistryValueKind]::ExpandString); Write-Host ('PATH: added ' + $d + ' to your user PATH (applies to new terminals)') }; [Environment]::SetEnvironmentVariable($n, $d, 'User') }"
+:: The system PATH comes before the user PATH, so older copies there would still win
 if defined COSMOS_CMAKE_DIR for /f "delims=" %%C in ('where cmake 2^>nul') do if /i not "%%~dpC"=="%COSMOS_CMAKE_DIR%\" echo NOTE: another cmake is also on PATH: %%C -- if "cmake --version" is older than 3.20, remove it from the system PATH.
-cmake --version
+if defined COSMOS_MINGW_DIR for /f "delims=" %%C in ('where g++ 2^>nul') do if /i not "%%~dpC"=="%COSMOS_MINGW_DIR%\" echo NOTE: another g++ is also on PATH: %%C
+cmake --version | findstr /b "cmake"
+ninja --version
+g++ --version | findstr /b "g++"
 
 echo Done.
